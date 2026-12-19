@@ -20,7 +20,19 @@ description = my main http proxy
 type = socks5
 host = 127.0.0.1
 port = 1188
+urls = [
+  "https://cloudflare.com/cdn-cgi/trace",
+  "https://ip.me"
+]
 ~~~
+
+`urls` is optional: a list of URLs to test (all must succeed for exit code 0).
+It can also be written in one line (`urls = ["https://a", "https://b"]`) or as
+space-separated URLs (`urls = https://a https://b`). Without `urls`,
+`http://ip-api.com/json/` is used. `--url` (can be repeated) overrides `urls`.
+
+Each URL has a connect timeout of 5s, read timeout of 30s and a hard limit of 45s
+(including DNS resolution). Ctrl-C works immediately, even while DNS is hanging.
 
 ### Usage
 (I skipped some data in output)
@@ -57,15 +69,17 @@ response (json):
 ### Options
 ~~~
 $ proxytest -h
-usage: proxytest [-h] [--url URL] [-c CONFIG] [proxy_name]
+usage: proxytest [-h] [-V] [--url URL] [-c CONFIG] [proxy_name]
 
-proxy server check
+proxy server check (version 0.2.0)
 
 positional arguments:
-  proxy_name            proxy name
+  proxy_name           proxy name
 
 options:
-  -h, --help            show this help message and exit
-  --url URL             URL for testing
-  -c, ---config CONFIG  Path to config file
+  -h, --help           show this help message and exit
+  -V, --version        show program's version number and exit
+  --url URL            URL for testing (can be repeated); overrides urls from
+                       config
+  -c, --config CONFIG  Path to config file
 ~~~
